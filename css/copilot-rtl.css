@@ -38,7 +38,8 @@ direction:ltr;
 text-align:left;
 unicode-bidi:isolate;
 }
-/* The input editor (Monaco). Monaco keeps every line left-to-right and
+/* The input editor and the free-text answer box of a question (both Monaco).
+   Monaco keeps every line left-to-right and
    isolates each run of right-to-left text in it (an inline
    unicode-bidi:isolate), so a Hebrew sentence starts on the left and its
    punctuation lands on the wrong side. A line that holds right-to-left text
@@ -47,14 +48,46 @@ unicode-bidi:isolate;
    text on such lines, so they follow. The line's span is stretched to the line
    (left/right) so it can align right, and the right padding keeps a click on
    the first letter from counting as past the end of the line. */
-.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span{
+.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span,
+.interactive-session .chat-question-carousel-container .chat-question-answer-editor-input .view-line[dir="ltr"]>span{
 direction:rtl;
 text-align:start;
 left:0;
 right:0;
 padding-right:8px;
 }
-.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span>span{
+.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span>span,
+.interactive-session .chat-question-carousel-container .chat-question-answer-editor-input .view-line[dir="ltr"]>span>span{
 /* !important: Monaco writes unicode-bidi:isolate inline on each span. */
 unicode-bidi:normal!important;
+}
+/* Questions Copilot asks (the question carousel above the input box, and the
+   summary it leaves in the conversation) are right-to-left as a whole, so a
+   Hebrew line reads from the right even when it starts with English
+   ("A: ה-tunnels…"). Option rows mirror, putting the number next to where
+   the text starts. Only text blocks turn: the answer box above is a Monaco
+   editor, and the footer keeps its direction. */
+.interactive-session .chat-question-carousel-container :is(.chat-question-title,.chat-question-carousel-message,.chat-question-message,.chat-question-detailed-message,.chat-question-description,.chat-question-list-item,.chat-question-summary-item){
+direction:rtl;
+text-align:start;
+}
+/* The free-text answer row mirrors by its order only: the answer box in it is
+   a Monaco editor, which must not inherit right-to-left. */
+.interactive-session .chat-question-carousel-container .chat-question-input-container .chat-question-freeform{
+flex-direction:row-reverse;
+}
+/* Inside a response, the rules for messages make each paragraph follow its
+   first letter and keep collapsible labels LTR; in a question both stay
+   right-to-left. */
+.interactive-session .chat-question-carousel-container :is(.chat-question-title,.chat-question-carousel-message,.chat-question-message,.chat-question-detailed-message,.chat-question-description,.chat-question-summary-item) .rendered-markdown :is(p,h1,h2,h3,h4,h5,h6,li,blockquote,th,td),
+.interactive-session .chat-question-carousel-container .chat-question-summary-item .chat-used-context-label{
+direction:rtl;
+text-align:start;
+unicode-bidi:normal;
+}
+/* Code in a question stays LTR. */
+.interactive-session .chat-question-carousel-container .rendered-markdown :is(code,pre,.chat-inline-anchor-widget){
+direction:ltr;
+text-align:left;
+unicode-bidi:isolate;
 }

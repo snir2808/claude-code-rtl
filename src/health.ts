@@ -178,6 +178,18 @@ export const REQUIRED_CHAT_CLASSES: readonly string[] = [
   'chat-submit-button',
   'chat-editor-container',
   'view-line',
+  // questions Copilot asks (the question carousel)
+  'chat-question-carousel-container',
+  'chat-question-title',
+  'chat-question-carousel-message',
+  'chat-question-message',
+  'chat-question-detailed-message',
+  'chat-question-description',
+  'chat-question-list-item',
+  'chat-question-summary-item',
+  'chat-question-input-container',
+  'chat-question-freeform',
+  'chat-question-answer-editor-input',
 ];
 
 export interface WorkbenchHealthReport {

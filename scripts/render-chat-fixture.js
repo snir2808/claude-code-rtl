@@ -32,6 +32,12 @@ function check(mode, r) {
   expect(r.bidiAnswerEn === 'plaintext', `paragraph unicode-bidi: ${r.bidiAnswerEn} (want plaintext)`);
   expect(r.dirRequestHe === 'rtl', `Hebrew request direction: ${r.dirRequestHe}`);
   expect(r.inputLine === 'rtl normal 8', `input line with Hebrew: ${r.inputLine} (want rtl, no isolate, 8px from the right)`);
+  expect(r.question === 'rtl rtl rtl rtl rtl rtl rtl', `question carousel title/message/list/options/summary: ${r.question} (want all rtl)`);
+  expect(Math.abs(r.questionTitleRight) <= 1, `question title: ${r.questionTitleRight}px from the right (want right-aligned)`);
+  expect(r.questionOptionMirrored, 'question option rows: the number should sit on the right');
+  expect(r.questionFreeformMirrored, 'question free-text row: the number should sit on the right');
+  expect(r.questionCode === 'ltr' && r.questionFooter === 'ltr', `question code/footer: ${r.questionCode}/${r.questionFooter} (want ltr)`);
+  expect(r.questionAnswerLine === 'rtl normal', `question free-text answer line with Hebrew: ${r.questionAnswerLine} (want rtl, no isolate)`);
   expect(r.dirCode === 'ltr' && r.dirTool === 'ltr' && r.dirToolbar === 'ltr', `code/tool/toolbar direction: ${r.dirCode}/${r.dirTool}/${r.dirToolbar} (want ltr)`);
   if (mode === 'dark') {
     expect(r.fontsLoaded >= 2, `BiDi Rubik faces loaded: ${r.fontsLoaded} (want 2)`);
@@ -54,6 +60,7 @@ function check(mode, r) {
     expect(r.inputBox === 'rgb(36, 33, 32) rgb(217, 119, 87) 18px', `focused input box: ${r.inputBox}`);
     expect(r.inputEditorBg === 'rgb(36, 33, 32)', `input editor background: ${r.inputEditorBg}`);
     expect(r.inputTextSize === '13px', `input text: ${r.inputTextSize} (VS Code sets it in JS; it must stay 13px)`);
+    expect(r.questionAnswerFont.includes('"BiDi Rubik"'), `Hebrew in the question answer box: ${r.questionAnswerFont} (want Rubik)`);
     expect(r.inputHebrewFont.includes('"BiDi Rubik"'), `Hebrew in the input: ${r.inputHebrewFont} (want Rubik before the fallbacks)`);
     expect(r.attach === '36x34' && r.attachLeft <= 12, `attach button: ${r.attach} at ${r.attachLeft}px`);
     for (const [name, p] of [['mode picker', r.modePicker], ['model picker', r.modelPicker]]) {

@@ -143,6 +143,7 @@ Redefine, inside the scope, the `--vscode-*` tokens the chat consumes so they re
 
 - Conversation container RTL with `text-align: start`; each paragraph, list item and the request text uses `unicode-bidi: plaintext`, so Hebrew paragraphs align right and English ones left.
 - Code blocks, inline code, tool invocations, terminal blocks, file and reference pills, and toolbars stay LTR.
+- Questions Copilot asks (the question carousel above the input box, and the summary it leaves in the conversation) are right-to-left as a whole, not line by line: a Hebrew line there often starts with English ("A: …", "1. Site …"). Option rows mirror; the free-text row mirrors by order only, since its answer box is a Monaco editor, whose lines follow the rule below *(changed after use on the work Mac, 2026-12-01)*.
 - A line of the input editor that holds right-to-left text turns right-to-left and aligns right (as in Claude Code's input). Monaco reads caret and click positions from the rendered text on such lines, so they follow; a line without Hebrew stays left-to-right. A wrapped line follows its own text, since Monaco renders each wrapped line separately *(changed after manual testing)*.
 
 ---

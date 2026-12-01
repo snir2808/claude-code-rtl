@@ -41,7 +41,9 @@ The same two modules style VS Code's built-in chat, where GitHub Copilot runs, i
 - the roomier input box: `+` on the left; the mode, model and other pickers next to the send
   button on the right;
 - Hebrew paragraphs aligned right and English ones left, with code, tools and toolbars kept
-  left-to-right.
+  left-to-right;
+- questions Copilot asks with options (the box above the input) right-to-left as a whole, so a
+  Hebrew line reads from the right even when it starts with English ("A: …").
 
 The **Theme** and **RTL** buttons control Claude Code and the Copilot chat together. Light and
 high-contrast themes are left untouched.
@@ -152,11 +154,11 @@ No telemetry, no network calls besides that one, and no settings to configure.
 
 This extension is distributed as a `.vsix` file (it's not on the Marketplace).
 
-1. Download `vscode-bidi-rtl-0.3.0.vsix` from the [releases page](../../releases).
+1. Download `vscode-bidi-rtl-0.3.1.vsix` from the [releases page](../../releases).
 2. In VS Code: **Extensions** panel → `…` menu → **Install from VSIX…** → pick the file.
    Or from the terminal:
    ```bash
-   code --install-extension vscode-bidi-rtl-0.3.0.vsix
+   code --install-extension vscode-bidi-rtl-0.3.1.vsix
    ```
 3. Reload the window. RTL and the theme are applied automatically on startup, to Claude Code, the Copilot chat and Codex (for the Copilot chat, quit and reopen VS Code once more when the extension asks). The session clock asks first.
 

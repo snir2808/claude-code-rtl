@@ -10,9 +10,22 @@ const ROOT = path.join(__dirname, '..', '..');
 const JS_LAID_OUT = /\.(interactive-input-part|chat-input-[\w-]+|chat-editor-container|interactive-input-editor|monaco-editor|monaco-list|view-lines?)(?![\w-])/;
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const oneLine = (body: string): string => body.replace(/\s/g, '');
-/** Lines of the input editor (Monaco) that hold right-to-left text, which Monaco marks dir="ltr", and their text runs. */
-const INPUT_LINE = '.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span';
-const INPUT_RUN = `${INPUT_LINE}>span`;
+/**
+ * Lines that hold right-to-left text, which Monaco marks dir="ltr", in the two
+ * Monaco editors of the chat: the input editor and a question's free-text
+ * answer box; and their text runs.
+ */
+const INPUT_LINES = [
+  '.interactive-session .interactive-input-part .chat-editor-container .view-line[dir="ltr"]>span',
+  '.interactive-session .chat-question-carousel-container .chat-question-answer-editor-input .view-line[dir="ltr"]>span',
+];
+const INPUT_RUNS = INPUT_LINES.map((line) => `${line}>span`);
+/** The question carousel's free-text row, which mirrors by order alone (it holds a Monaco editor). */
+const FREEFORM_ROW = '.interactive-session .chat-question-carousel-container .chat-question-input-container .chat-question-freeform';
+/** Containers of a question's answer box (Monaco): none may turn right-to-left, or the editor inherits it. */
+const ANSWER_BOX_ANCESTOR = /\.chat-question-(carousel-container|carousel-content|body-scrollable|input-container|answers|freeform|answer-editor|answer-editor-input)$/;
+const isRuleFor = (rule: TopLevelRule, selectors: string[]): boolean =>
+  JSON.stringify(splitSelectors(rule.prelude)) === JSON.stringify(selectors);
 
 // Each suite reads its file in suiteSetup, so a missing file fails its tests
 // instead of aborting the whole run while the suites are registered.
@@ -30,7 +43,8 @@ suite('copilot-rtl.css', () => {
     assert.ok(rules.length > 0);
     assert.deepStrictEqual(rules.filter((r) => r.prelude.startsWith('@')), []);
     const important = rules.filter((r) => r.body.includes('!important'));
-    assert.deepStrictEqual(important.map((r) => r.prelude), [INPUT_RUN]);
+    assert.strictEqual(important.length, 1);
+    assert.ok(isRuleFor(important[0], INPUT_RUNS), important[0].prelude);
     assert.strictEqual(oneLine(important[0].body), 'unicode-bidi:normal!important;');
   });
 
@@ -42,7 +56,7 @@ suite('copilot-rtl.css', () => {
     }
   });
 
-  test("declares only direction and list-marker properties, plus the input line's stretch", () => {
+  test("declares only direction and list-marker properties, plus the input lines' stretch and the free-text row's order", () => {
     const allowed = new Set(['direction', 'text-align', 'unicode-bidi', 'list-style-position']);
     const stretch = new Set(['left', 'right', 'padding-right']);
     for (const rule of rules) {
@@ -50,7 +64,8 @@ suite('copilot-rtl.css', () => {
         const ok =
           allowed.has(property) ||
           (property === 'content' && rule.prelude.endsWith('::marker')) ||
-          (stretch.has(property) && rule.prelude === INPUT_LINE);
+          (stretch.has(property) && isRuleFor(rule, INPUT_LINES)) ||
+          (property === 'flex-direction' && rule.prelude === FREEFORM_ROW);
         assert.ok(ok, `${property} in "${rule.prelude}"`);
       }
     }
@@ -60,17 +75,35 @@ suite('copilot-rtl.css', () => {
     for (const rule of rules) {
       for (const selector of splitSelectors(rule.prelude)) {
         if (JS_LAID_OUT.test(selector)) {
-          assert.ok([INPUT_LINE, INPUT_RUN].includes(selector), selector);
+          assert.ok([...INPUT_LINES, ...INPUT_RUNS].includes(selector), selector);
         }
       }
     }
   });
 
   test('turns input lines that hold right-to-left text right-to-left, aligned right', () => {
-    const line = rules.find((r) => r.prelude === INPUT_LINE);
-    assert.ok(line, 'no rule for the input line');
+    const line = rules.find((r) => isRuleFor(r, INPUT_LINES));
+    assert.ok(line, 'no rule for the input lines');
     assert.strictEqual(oneLine(line.body), 'direction:rtl;text-align:start;left:0;right:0;padding-right:8px;');
-    assert.ok(rules.some((r) => r.prelude === INPUT_RUN), 'no rule for its text runs');
+    assert.ok(rules.some((r) => isRuleFor(r, INPUT_RUNS)), 'no rule for their text runs');
+  });
+
+  test("turns a question right-to-left as a whole, but never an ancestor of its answer box", () => {
+    const question = rules.find(
+      (r) => r.prelude.includes('.chat-question-list-item') && oneLine(r.body).includes('direction:rtl')
+    );
+    assert.ok(question, 'no RTL rule for the question carousel');
+    for (const part of ['.chat-question-title', '.chat-question-carousel-message', '.chat-question-summary-item']) {
+      assert.ok(question.prelude.includes(part), `${part} is not turned right-to-left`);
+    }
+    for (const rule of rules.filter((r) => oneLine(r.body).includes('direction:rtl'))) {
+      for (const selector of splitSelectors(rule.prelude)) {
+        assert.doesNotMatch(selector, ANSWER_BOX_ANCESTOR, selector);
+      }
+    }
+    const row = rules.find((r) => r.prelude === FREEFORM_ROW);
+    assert.ok(row, 'no rule for the free-text row');
+    assert.strictEqual(oneLine(row.body), 'flex-direction:row-reverse;');
   });
 
   test('turns message text right-to-left and keeps code and tool calls left-to-right', () => {
@@ -129,10 +162,12 @@ suite('copilot-theme.css — rules', () => {
 
   test('of the input editor, sets only the Hebrew font, on lines that hold right-to-left text', () => {
     const onEditor = rules.filter((r) => INPUT_EDITOR.test(r.prelude));
-    assert.deepStrictEqual(onEditor.map((r) => r.prelude), [
-      `${THEME_SCOPE} .chat-editor-container .view-line[dir="ltr"]>span>span`,
-    ]);
+    assert.strictEqual(onEditor.length, 1);
     const [rule] = onEditor;
+    assert.deepStrictEqual(splitSelectors(rule.prelude), [
+      `${THEME_SCOPE} .chat-editor-container .view-line[dir="ltr"]>span>span`,
+      `${THEME_SCOPE} .chat-question-answer-editor-input .view-line[dir="ltr"]>span>span`,
+    ]);
     assert.deepStrictEqual(properties(rule.body), ['font-family']);
     // Latin letters must keep the system font VS Code measures, so Rubik comes after it.
     const fonts = rule.body;

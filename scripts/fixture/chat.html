@@ -123,6 +123,7 @@ html,body{height:100%;margin:0}
 <div class="code" data-code="0"><div class="interactive-result-code-block" id="code-block"><div class="interactive-result-editor"><div class="monaco-editor" style="width:100%;height:42px"><div class="overflow-guard" style="width:100%;height:42px;padding:12px 16px;box-sizing:border-box"><div class="monaco-editor-background"></div><div class="lines-content"><div class="view-lines" style="font-family:Menlo,monospace;font-size:12px;line-height:18px"><div class="view-line"><span><span class="mtk1">await syncInstall(dir, root, enabled);</span></span></div></div></div></div></div></div></div></div>
 <p><a href="#" id="link">Read more</a></p>
 </div>
+<div class="chat-question-carousel-container chat-question-carousel-conversation"><div class="chat-question-carousel-summary chat-question-carousel-conversation-summary"><div class="chat-question-summary-item" id="summary-item"><div class="chat-question-summary-question"><span class="chat-question-summary-prefix">Q</span> <span class="chat-question-summary-question-value" id="summary-question">איך מציבים את ה-tunnels</span></div><div class="chat-used-context chat-question-answer-collapsible chat-used-context-collapsed"><div class="chat-used-context-label" id="summary-answer-label"><div class="monaco-button monaco-icon-button monaco-text-button"><span class="monaco-button-mdlabel">A: ה-tunnels כרטיסים בעמודת האמצע</span></div></div></div></div></div></div>
 <div class="progress-container chat-working-progress" id="progress"><div class="codicon codicon-loading"></div><div class="rendered-markdown progress-step"><p>Working</p></div></div>
 </div>
 </div>
@@ -146,6 +147,25 @@ html,body{height:100%;margin:0}
 </div>
 
 <div class="interactive-input-part chat-input-surface-stack" id="input-part">
+<div class="interactive-input-and-edit-session">
+<div class="chat-question-carousel-widget-container">
+<div class="chat-question-carousel-container" id="carousel">
+<div class="chat-question-carousel-content">
+<div class="chat-question-title-row"><div class="chat-question-title" id="question-title"><div class="rendered-markdown"><p id="question-title-text">איך מציבים את ה-tunnels של החיבור הפתוח</p></div></div><div class="chat-question-header-actions"></div></div>
+<div class="monaco-scrollable-element chat-question-body-scrollable"><div class="chat-question-input-container">
+<div class="chat-question-carousel-message"><div class="rendered-markdown"><p id="question-message">הבנתי כך (מ-Figma <code id="question-code">529:172883</code> "Full mesh open"). תאשר או תתקן:</p><ol><li id="question-li">Site בדרילדאון של הריגן: היום לכרטיס ה-Site יש רק כפתור.</li></ol></div></div>
+<div class="chat-question-answers"><div class="chat-question-list">
+<div class="chat-question-list-item" id="question-option"><div class="chat-question-list-number" id="question-option-number">1</div><div class="chat-question-list-indicator"></div><div class="chat-question-list-label" id="question-option-label">A: ה-tunnels כרטיסים בעמודת האמצע שלה (כמו Expand entire mesh)</div></div>
+<div class="chat-question-list-item"><div class="chat-question-list-number">2</div><div class="chat-question-list-indicator"></div><div class="chat-question-list-label"><span class="chat-question-list-label-title" id="question-option-title">B: כמו ב-Figma</span><span class="chat-question-list-label-desc">עמודת tunnels צפה ממורכזת מול החיבור</span></div></div>
+</div>
+<div class="chat-question-freeform" id="question-freeform"><div class="chat-question-freeform-number">3</div><div class="chat-question-answer-editor"><div class="chat-question-answer-editor-input"><div class="monaco-editor" style="width:100%;height:28px"><div class="overflow-guard" style="width:100%;height:28px"><div class="lines-content" style="position:absolute;top:0;left:0;width:100%;height:28px"><div class="view-lines" style="position:absolute;font-family:-apple-system,BlinkMacSystemFont,sans-serif,Menlo,Monaco,&quot;Courier New&quot;,monospace;font-size:13px;line-height:20px;width:100%;height:28px"><div dir="ltr" style="top:4px;height:20px;line-height:20px;" class="view-line" id="question-answer-line"><span><span style="unicode-bidi:isolate" class="mtk1" id="question-answer-text">כמו A אבל צר יותר</span></span></div></div></div></div></div></div></div></div>
+</div>
+</div></div>
+</div>
+<div class="chat-question-footer-row" id="question-footer"></div>
+</div>
+</div>
+</div>
 <div class="chat-input-stack">
 <div class="interactive-input-and-side-toolbar">
 <div class="chat-input-container focused" id="input-box">
@@ -161,6 +181,7 @@ html,body{height:100%;margin:0}
 <li class="action-item" id="mic"><a class="action-label codicon codicon-mic-compact" role="button" aria-label="Voice"></a></li>
 <li class="action-item menu-entry chat-submit-button" id="send-item"><a class="action-label codicon codicon-arrow-up-compact" role="button" aria-label="Send" id="send"></a></li>
 </ul></div></div>
+</div>
 </div>
 </div>
 </div>
@@ -240,6 +261,15 @@ document.fonts.ready.then(() => {
     dirTool: cs('#tool-read').direction,
     dirToolbar: cs('#toolbars').direction,
     bidiAnswerEn: cs('#answer-en').unicodeBidi,
+    question: ['#question-title-text', '#question-message', '#question-li', '#question-option-label', '#question-option-title', '#summary-question', '#summary-answer-label']
+      .map((s) => `${cs(s).direction}`).join(' '),
+    questionTitleRight: (() => { const r = document.createRange(); r.selectNodeContents(q('#question-title-text')); return Math.round(rect('#question-title').right - r.getBoundingClientRect().right); })(),
+    questionOptionMirrored: rect('#question-option-number').left > rect('#question-option-label').left,
+    questionFreeformMirrored: rect('#question-freeform .chat-question-freeform-number').left > rect('#question-freeform .chat-question-answer-editor').left,
+    questionCode: cs('#question-code').direction,
+    questionAnswerLine: `${cs('#question-answer-text').direction} ${cs('#question-answer-text').unicodeBidi}`,
+    questionAnswerFont: cs('#question-answer-text').fontFamily,
+    questionFooter: cs('#question-footer').direction,
   };
   document.body.setAttribute('data-report', JSON.stringify(report));
 });
