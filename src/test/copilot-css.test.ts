@@ -23,7 +23,27 @@ const INPUT_RUNS = INPUT_LINES.map((line) => `${line}>span`);
 /** The question carousel's free-text row, which mirrors by order alone (it holds a Monaco editor). */
 const FREEFORM_ROW = '.interactive-session .chat-question-carousel-container .chat-question-input-container .chat-question-freeform';
 /** Containers of a question's answer box (Monaco): none may turn right-to-left, or the editor inherits it. */
-const ANSWER_BOX_ANCESTOR = /\.chat-question-(carousel-container|carousel-content|body-scrollable|input-container|answers|freeform|answer-editor|answer-editor-input)$/;
+const ANSWER_BOX_ANCESTOR =
+  /\.chat-question-(carousel-widget-container|carousel-container|carousel-content|body-scrollable|input-container|answers|list|freeform|answer-editor|answer-editor-input|footer-row)$/;
+/** The question blocks that turn right-to-left as a whole. */
+const QUESTION_BLOCKS = [
+  'chat-question-title',
+  'chat-question-carousel-message',
+  'chat-question-message',
+  'chat-question-detailed-message',
+  'chat-question-description',
+  'chat-question-list-item',
+  'chat-question-summary-item',
+];
+/** A selector with every flat :is(...) list expanded, one selector per choice. */
+function expandIs(selector: string): string[] {
+  const list = /:is\(([^()]*)\)/.exec(selector);
+  if (!list) {
+    return [selector];
+  }
+  const [before, after] = [selector.slice(0, list.index), selector.slice(list.index + list[0].length)];
+  return splitSelectors(list[1]).flatMap((choice) => expandIs(before + choice + after));
+}
 const isRuleFor = (rule: TopLevelRule, selectors: string[]): boolean =>
   JSON.stringify(splitSelectors(rule.prelude)) === JSON.stringify(selectors);
 
@@ -88,19 +108,34 @@ suite('copilot-rtl.css', () => {
     assert.ok(rules.some((r) => isRuleFor(r, INPUT_RUNS)), 'no rule for their text runs');
   });
 
+  test('the guard expands :is() lists', () => {
+    assert.deepStrictEqual(expandIs('.a :is(.b,.c) :is(p,li)'), ['.a .b p', '.a .b li', '.a .c p', '.a .c li']);
+  });
+
   test("turns a question right-to-left as a whole, but never an ancestor of its answer box", () => {
     const question = rules.find(
       (r) => r.prelude.includes('.chat-question-list-item') && oneLine(r.body).includes('direction:rtl')
     );
     assert.ok(question, 'no RTL rule for the question carousel');
-    for (const part of ['.chat-question-title', '.chat-question-carousel-message', '.chat-question-summary-item']) {
-      assert.ok(question.prelude.includes(part), `${part} is not turned right-to-left`);
-    }
+    const leaves = splitSelectors(question.prelude).flatMap(expandIs);
+    assert.deepStrictEqual(
+      leaves.map((leaf) => leaf.split(' ').pop()),
+      QUESTION_BLOCKS.map((name) => `.${name}`)
+    );
     for (const rule of rules.filter((r) => oneLine(r.body).includes('direction:rtl'))) {
-      for (const selector of splitSelectors(rule.prelude)) {
+      for (const selector of splitSelectors(rule.prelude).flatMap(expandIs)) {
         assert.doesNotMatch(selector, ANSWER_BOX_ANCESTOR, selector);
       }
     }
+    // Inside a response, a question's paragraphs and its summary's answer label stay right-to-left,
+    // although the rules for messages make paragraphs follow their first letter and labels LTR.
+    const inResponse = rules.find((r) => r.prelude.includes('.chat-question-summary-item .chat-used-context-label'));
+    assert.ok(inResponse, 'no rule keeping question paragraphs and summary labels right-to-left');
+    assert.ok(inResponse.prelude.includes('.rendered-markdown :is(p,'), inResponse.prelude);
+    assert.strictEqual(oneLine(inResponse.body), 'direction:rtl;text-align:start;unicode-bidi:normal;');
+    const code = rules.find((r) => r.prelude === '.interactive-session .chat-question-carousel-container .rendered-markdown :is(code,pre,.chat-inline-anchor-widget)');
+    assert.ok(code, 'no rule keeping code in a question LTR');
+    assert.ok(oneLine(code.body).includes('direction:ltr'), code.body);
     const row = rules.find((r) => r.prelude === FREEFORM_ROW);
     assert.ok(row, 'no rule for the free-text row');
     assert.strictEqual(oneLine(row.body), 'flex-direction:row-reverse;');

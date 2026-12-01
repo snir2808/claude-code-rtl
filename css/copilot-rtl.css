@@ -3,8 +3,8 @@
    text. VS Code lays out the list and the toolbars in JS, so those keep their
    direction. Rules (enforced by src/test/copilot-css.test.ts): only
    direction, text-align, unicode-bidi and list-marker placement (plus the
-   input line's stretch below), every selector starting with
-   .interactive-session. */
+   input lines' stretch and the question free-text row's order below), every
+   selector starting with .interactive-session. */
 
 /* Markdown, in your messages and in Copilot's: RTL blocks with
    text-align:start, and each paragraph, heading and list item takes the
@@ -66,7 +66,9 @@ unicode-bidi:normal!important;
    Hebrew line reads from the right even when it starts with English
    ("A: ה-tunnels…"). Option rows mirror, putting the number next to where
    the text starts. Only text blocks turn: the answer box above is a Monaco
-   editor, and the footer keeps its direction. */
+   editor, and the footer keeps its direction. The rules below tie earlier
+   ones (and VS Code's own) in specificity and win by coming later: keep them
+   at the end. */
 .interactive-session .chat-question-carousel-container :is(.chat-question-title,.chat-question-carousel-message,.chat-question-message,.chat-question-detailed-message,.chat-question-description,.chat-question-list-item,.chat-question-summary-item){
 direction:rtl;
 text-align:start;
